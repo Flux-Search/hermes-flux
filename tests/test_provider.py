@@ -72,7 +72,7 @@ def test_extract_keeps_good_pages_when_one_fails(monkeypatch):
     def handler(request):
         url = json.loads(request.content)["url"]
         if url == "https://bad.example":
-            return httpx.Response(422, json={"error": {"code": "fetch_failed", "message": "Could not read the page."}})
+            return httpx.Response(502, json={"error": {"code": "fetch_failed", "message": "The page could not be read."}})
         return httpx.Response(200, json=load("fetch.json"))
 
     real = httpx.AsyncClient
@@ -80,4 +80,4 @@ def test_extract_keeps_good_pages_when_one_fails(monkeypatch):
     good = load("fetch.json")["url"]
     docs = asyncio.run(FluxWebSearchProvider().extract([good, "https://bad.example"]))
     assert docs[0] == to_document(good, load("fetch.json"))
-    assert docs[1]["error"] == "Flux 422 fetch_failed: Could not read the page."
+    assert docs[1]["error"] == "Flux 502 fetch_failed: The page could not be read."
