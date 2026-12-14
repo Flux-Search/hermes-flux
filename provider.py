@@ -18,6 +18,8 @@ import httpx
 from agent.web_search_provider import WebSearchProvider, get_provider_env
 
 try:
+    # plugin_oauth too: older builds have the request helper but no plugin sign-ins.
+    import hermes_cli.plugin_oauth  # noqa: F401
     from hermes_cli.plugin_provider_requests import credentialed_provider_request
 except ImportError:  # a Hermes without plugin sign-ins: API key only
     credentialed_provider_request = None
@@ -47,6 +49,7 @@ def _error(response: httpx.Response) -> str:
 
 
 def _can_sign_in() -> bool:
+    # ponytail: true once the client id is set, signed in or not; a plugin may not read Hermes's auth store.
     return credentialed_provider_request is not None and bool(get_provider_env(CLIENT_ENV))
 
 

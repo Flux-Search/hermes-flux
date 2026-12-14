@@ -5,6 +5,7 @@ author: Flux
 kind: backend
 provides_web_providers:
   - flux
+# Listed so the installer prompts for it. Sign-in users leave it empty.
 requires_env:
   - FLUX_API_KEY
 optional_env:

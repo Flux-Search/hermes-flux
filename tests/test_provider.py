@@ -118,3 +118,11 @@ def test_not_signed_in_is_returned_not_raised(monkeypatch):
     assert out["success"] is False and "hermes auth add" in out["error"]
     docs = asyncio.run(FluxWebSearchProvider().extract(["https://a.example"]))
     assert "hermes auth add" in docs[0]["error"]
+
+
+def test_without_plugin_sign_ins_only_the_key_works(monkeypatch):
+    monkeypatch.delenv("FLUX_API_KEY")
+    monkeypatch.setenv("FLUX_OAUTH_CLIENT_ID", "hermes-flux")
+    monkeypatch.setattr(provider, "credentialed_provider_request", None)
+    assert not FluxWebSearchProvider().is_available()
+    assert FluxWebSearchProvider().search("fusion") == {"success": False, "error": provider.NOT_CONFIGURED}

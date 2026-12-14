@@ -14,7 +14,7 @@ The installer asks for `FLUX_API_KEY`. Get a key at [fluxsearch.io](https://flux
 
 ## Sign in through the browser
 
-Needs a Hermes with plugin OAuth sign-ins. Add this line to `~/.hermes/.env` (it names the public client and is not a secret):
+Needs a Hermes with plugin OAuth sign-ins. Add this line to your profile's `.env`, `~/.hermes/.env` by default (it names the public client and is not a secret). The line and the sign-in go together: with the line but no sign-in, searches fail.
 
 ```
 FLUX_OAUTH_CLIENT_ID=hermes-flux
