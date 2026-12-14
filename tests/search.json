@@ -1,0 +1,170 @@
+{
+ "request_id": "req_0386aeb16b1a40fd87063573",
+ "status": "completed",
+ "query": "latest milestone for commercial fusion power",
+ "results": [
+  {
+   "id": "res_1",
+   "rank": 1,
+   "provider_rank": 1,
+   "url": "https://interestingengineering.com/energy/china-fusion-reactor-sets-world-record",
+   "title": "China's fusion reactor sets world record for 19,835 seconds plasma run",
+   "published_at": "2026-12-13",
+   "snippet": "HH70 located in Shanghai shatters 23-year old world record held by Japan's fusion reactor.Energy Singularity ... Tops Japan’s reactor The latest milestone came during the 10,699th experiment on Energy Singularity’s HH70, the world’s first all-high-temperature superconducting (HTS) tokamak. ... In its latest run, the reactor operated for 19,835 seconds, extending the discharge period by about 75 percent and setting a new world record.",
+   "text": null,
+   "enrichment": "inline",
+   "lineage": {
+    "results": [
+     {
+      "id": "res_1",
+      "source_id": "res_1",
+      "text": "China’s HH70 fusion reactor shatters world record with 5.5-hour plasma run",
+      "enriched_text": "China’s HH70 fusion reactor shatters world record with 5.5-hour plasma run",
+      "enrichment": "none",
+      "span": {
+       "start": 0,
+       "end": 76
+      },
+      "score": 0.7282848358154297
+     },
+     {
+      "id": "res_2",
+      "source_id": "res_1",
+      "text": "Breaking a 23-year-old record held by a Japanese superconducting tokamak, China’s HH70, a privately built fusion reactor, set a new world record on Friday by sustaining a steady plasma discharge for nearly 5.5 hours.",
+      "enriched_text": "Breaking a 23-year-old record held by a Japanese superconducting tokamak, China’s HH70, a privately built fusion reactor, set a new world record on Friday by sustaining a steady plasma discharge for nearly 5.5 hours. [when: Dec 11, 2026]",
+      "enrichment": "inline",
+      "span": {
+       "start": 76,
+       "end": 292
+      },
+      "score": 0.7399032711982727
+     },
+     {
+      "id": "res_7",
+      "source_id": "res_1",
+      "text": "\n\nSince achieving first plasma in June 2024, HH70 has steadily extended its operating time, progressing from 120 seconds to 335 seconds, then 1,337 seconds, before surpassing 11,339 seconds and now reaching 19,835 seconds.",
+      "enriched_text": "\n\nSince achieving first plasma in June 2024, HH70 has steadily extended its operating time, progressing from 120 seconds to 335 seconds, then 1,337 seconds, before surpassing 11,339 seconds and now reaching 19,835 seconds. [when: Jun 2024]",
+      "enrichment": "inline",
+      "span": {
+       "start": 3062,
+       "end": 3284
+      },
+      "score": 0.3465091288089752
+     }
+    ]
+   }
+  },
+  {
+   "id": "res_2",
+   "rank": 2,
+   "provider_rank": 2,
+   "url": "https://www.jsonline.com/story/money/business/energy/2026/12/09/madison-realta-fusion-energy-milestone/93128559007/",
+   "title": "Madison's Realta Fusion says it reached new power generation milestone",
+   "published_at": "2026-12-09",
+   "snippet": "Dec. 9, 2026, 5:04 a.m. CT Realta Fusion announced it has reached a major milestone in its goal of developing commercial fusion power by the 2030s. ... Specifically, the company said it had achieved average ion energies of over two kiloelectron volts (keV) in its mirror-based machine called WHAM, or the Wisconsin HTS Axisymmetric Mirror. ... It’s expected to be operational by 2030.",
+   "text": null,
+   "enrichment": "inline",
+   "lineage": {
+    "results": [
+     {
+      "id": "res_3",
+      "source_id": "res_2",
+      "text": "\n\nRealta Fusion announced it has reached a major milestone in its goal of developing commercial fusion power by the 2030s.",
+      "enriched_text": "\n\nRealta Fusion announced it has reached a major milestone in its goal of developing commercial fusion power by the 2030s. [who: it -> The Madison-based fusion company]",
+      "enrichment": "inline",
+      "span": {
+       "start": 290,
+       "end": 414
+      },
+      "score": 0.6136276125907898
+     },
+     {
+      "id": "res_6",
+      "source_id": "res_2",
+      "text": "\n\nIt’s the first time a commercial magnetic mirror fusion company achieved a two keV measurement, Sutherland said.",
+      "enriched_text": "\n\nIt’s the first time a commercial magnetic mirror fusion company achieved a two keV measurement, Sutherland said.",
+      "enrichment": "none",
+      "span": {
+       "start": 973,
+       "end": 1087
+      },
+      "score": 0.6668708324432373
+     },
+     {
+      "id": "res_12",
+      "source_id": "res_2",
+      "text": " It’s expected to be operational by 2030.",
+      "enriched_text": " It’s expected to be operational by 2030. [when: Dec 9, 2030]",
+      "enrichment": "inline",
+      "span": {
+       "start": 2569,
+       "end": 2610
+      },
+      "score": 0.4627167880535126
+     }
+    ]
+   }
+  },
+  {
+   "id": "res_3",
+   "rank": 3,
+   "provider_rank": 3,
+   "url": "https://www.techradar.com/pro/clean-and-limitless-energy-isnt-just-for-giant-government-labs-anymore-a-private-company-in-china-just-kept-a-10-million-degree-nuclear-fusion-reaction-burning-for-over-three-hours",
+   "title": "The quest for clean and limitless energy isn't just for giant government labs anymore — a private company in China just sustained superheated plasma at 10 million degrees Celsius for over three hours",
+   "published_at": "2026-12-10",
+   "snippet": "A privately developed fusion reactor in China has sustained superheated plasma for 11,339 seconds, setting a new endurance milestone for commercial fusion technology. The HH70 machine, developed by Chinese company Energy Singularity, maintained plasma at approximately 10 million degrees Celsius during its record-breaking experimental run. ... HH170 will build on the latest experimental results Despite the endurance record, HH70's temperature remains substantially below the levels generally required for practical fusion power generation.",
+   "text": null,
+   "enrichment": "none",
+   "lineage": {
+    "results": [
+     {
+      "id": "res_2",
+      "source_id": "res_3",
+      "text": "(Image credit: Lawrence Livermore National Laboratory / CC BY-SA 3.0)",
+      "enriched_text": "(Image credit: Lawrence Livermore National Laboratory / CC BY-SA 3.0)",
+      "enrichment": "none",
+      "span": {
+       "start": 201,
+       "end": 272
+      },
+      "score": 0.8633096814155579
+     },
+     {
+      "id": "res_3",
+      "source_id": "res_3",
+      "text": "Add us as a preferred source on Google",
+      "enriched_text": "Add us as a preferred source on Google",
+      "enrichment": "none",
+      "span": {
+       "start": 420,
+       "end": 460
+      },
+      "score": 0.8710053563117981
+     },
+     {
+      "id": "res_4",
+      "source_id": "res_3",
+      "text": "Follow TechRadar on Google News and add us as a preferred source to get our expert news, reviews, and opinion in your feeds.",
+      "enriched_text": "Follow TechRadar on Google News and add us as a preferred source to get our expert news, reviews, and opinion in your feeds.",
+      "enrichment": "none",
+      "span": {
+       "start": 4558,
+       "end": 4682
+      },
+      "score": 0.8999106884002686
+     }
+    ]
+   }
+  }
+ ],
+ "filters": null,
+ "answer": null,
+ "related_queries": [],
+ "usage": {
+  "searches": 1,
+  "results_returned": 3,
+  "results_enriched": 3,
+  "cost_usd": "0.0020000000",
+  "cost_usd_ticks": 20000000
+ }
+}

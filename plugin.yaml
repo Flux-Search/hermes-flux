@@ -1,0 +1,9 @@
+name: web-flux
+version: "0.1.0"
+description: "Flux web search and page extraction. Search returns the passages on each page that answer the query, with names and dates resolved. Requires FLUX_API_KEY from https://fluxsearch.io."
+author: Flux
+kind: backend
+provides_web_providers:
+  - flux
+requires_env:
+  - FLUX_API_KEY
