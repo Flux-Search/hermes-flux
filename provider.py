@@ -3,6 +3,9 @@
 Search calls POST /v1/search with ``text: "auto"``: a page Flux read comes back as the passages
 that answer the query, and a page it did not read comes back as excerpts. ``description`` carries
 whichever one the result has. Extract calls POST /v1/fetch once per URL and returns markdown.
+
+Requests use ``FLUX_API_KEY`` when it is set. Otherwise they use the browser sign-in declared under
+``oauth:`` in plugin.yaml: Hermes signs in, stores and refreshes the token, and this code never sees it.
 """
 
 from __future__ import annotations
@@ -14,8 +17,19 @@ import httpx
 
 from agent.web_search_provider import WebSearchProvider, get_provider_env
 
+try:
+    from hermes_cli.plugin_provider_requests import credentialed_provider_request
+except ImportError:  # a Hermes without plugin sign-ins: API key only
+    credentialed_provider_request = None
+
 API = "https://fluxsearch.io/api/v1"
 KEY_ENV = "FLUX_API_KEY"
+CLIENT_ENV = "FLUX_OAUTH_CLIENT_ID"
+SIGN_IN_ID = "flux"  # the oauth: entry in plugin.yaml
+NOT_CONFIGURED = (
+    f"Flux is not set up. Set {KEY_ENV} (https://fluxsearch.io), or set {CLIENT_ENV}=hermes-flux "
+    "and run `hermes auth add web-flux:flux`."
+)
 MAX_RESULTS = 20
 PASSAGES = 3
 TIMEOUT = 120
@@ -30,6 +44,17 @@ def _error(response: httpx.Response) -> str:
     if code and message:
         return f"Flux {response.status_code} {code}: {message}"
     return f"Flux {response.status_code}: {response.text[:200]}"
+
+
+def _can_sign_in() -> bool:
+    return credentialed_provider_request is not None and bool(get_provider_env(CLIENT_ENV))
+
+
+def _signed_post(url: str, body: dict[str, Any]) -> httpx.Response:
+    """POST with the Hermes sign-in. Hermes finds the calling plugin on the stack, so the call has to
+    be made from this file, also when it runs in a worker thread."""
+    reply = credentialed_provider_request(SIGN_IN_ID, "POST", url, json=body, timeout=TIMEOUT)
+    return httpx.Response(reply.status, content=reply.body)
 
 
 def _description(result: dict[str, Any]) -> str:
@@ -76,7 +101,7 @@ class FluxWebSearchProvider(WebSearchProvider):
         return "Flux"
 
     def is_available(self) -> bool:
-        return bool(get_provider_env(KEY_ENV))
+        return bool(get_provider_env(KEY_ENV)) or _can_sign_in()
 
     def supports_extract(self) -> bool:
         return True
@@ -93,31 +118,36 @@ class FluxWebSearchProvider(WebSearchProvider):
         return {"Authorization": f"Bearer {get_provider_env(KEY_ENV)}"}
 
     def search(self, query: str, limit: int = 5) -> dict[str, Any]:
-        if not get_provider_env(KEY_ENV):
-            return {"success": False, "error": f"{KEY_ENV} is not set. Get a key at https://fluxsearch.io"}
+        if not self.is_available():
+            return {"success": False, "error": NOT_CONFIGURED}
+        body = {"query": query, "max_results": max(1, min(int(limit or 5), MAX_RESULTS)), "text": "auto"}
         try:
-            response = httpx.post(
-                f"{API}/search",
-                headers=self._headers(),
-                json={"query": query, "max_results": max(1, min(int(limit or 5), MAX_RESULTS)), "text": "auto"},
-                timeout=TIMEOUT,
-            )
-        except httpx.HTTPError as exc:
+            if get_provider_env(KEY_ENV):
+                response = httpx.post(f"{API}/search", headers=self._headers(), json=body, timeout=TIMEOUT)
+            else:
+                response = _signed_post(f"{API}/search", body)
+        # RuntimeError covers "not signed in"; its message names the command to run.
+        except (httpx.HTTPError, RuntimeError, OSError, ValueError) as exc:
             return {"success": False, "error": f"Flux search failed: {exc}"}
         if response.status_code != 200:
             return {"success": False, "error": _error(response)}
         return to_search_result(response.json())
 
     async def extract(self, urls: list[str], **kwargs: Any) -> list[dict[str, Any]]:
+        if not self.is_available():
+            return [{"url": u, "title": "", "content": "", "error": NOT_CONFIGURED} for u in urls]
         if not get_provider_env(KEY_ENV):
-            return [{"url": u, "title": "", "content": "", "error": f"{KEY_ENV} is not set"} for u in urls]
+            return list(await asyncio.gather(*(self._fetch(None, url) for url in urls)))
         async with httpx.AsyncClient(headers=self._headers(), timeout=TIMEOUT) as client:
             return list(await asyncio.gather(*(self._fetch(client, url) for url in urls)))
 
-    async def _fetch(self, client: httpx.AsyncClient, url: str) -> dict[str, Any]:
+    async def _fetch(self, client: httpx.AsyncClient | None, url: str) -> dict[str, Any]:
         try:
-            response = await client.post(f"{API}/fetch", json={"url": url})
-        except httpx.HTTPError as exc:
+            if client:
+                response = await client.post(f"{API}/fetch", json={"url": url})
+            else:
+                response = await asyncio.to_thread(_signed_post, f"{API}/fetch", {"url": url})
+        except (httpx.HTTPError, RuntimeError, OSError, ValueError) as exc:
             return {"url": url, "title": "", "content": "", "error": f"Flux fetch failed: {exc}"}
         if response.status_code != 200:
             return {"url": url, "title": "", "content": "", "error": _error(response)}
