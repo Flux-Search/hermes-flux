@@ -1,9 +1,20 @@
 name: web-flux
-version: "0.1.0"
-description: "Flux web search and page extraction. Search returns the passages on each page that answer the query, with names and dates resolved. Requires FLUX_API_KEY from https://fluxsearch.io."
+version: "0.2.0"
+description: "Flux web search and page extraction. Search returns the passages on each page that answer the query, with names and dates resolved. Uses FLUX_API_KEY from https://fluxsearch.io, or a browser sign-in."
 author: Flux
 kind: backend
 provides_web_providers:
   - flux
+# Listed so the installer prompts for it. Sign-in users leave it empty.
 requires_env:
   - FLUX_API_KEY
+optional_env:
+  - name: FLUX_OAUTH_CLIENT_ID
+    description: "Set to hermes-flux to sign in through the browser instead of using an API key"
+oauth:
+  - id: flux
+    authorize_url: https://fluxsearch.io/oauth/authorize
+    token_url: https://fluxsearch.io/api/oauth/token
+    scopes: [api]
+    client_id_env: FLUX_OAUTH_CLIENT_ID
+    hosts: [fluxsearch.io]

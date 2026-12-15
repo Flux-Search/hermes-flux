@@ -1,5 +1,6 @@
 import asyncio
 import json
+import types
 from pathlib import Path
 
 import httpx
@@ -18,6 +19,7 @@ def load(name):
 @pytest.fixture(autouse=True)
 def key(monkeypatch):
     monkeypatch.setenv("FLUX_API_KEY", "test-key")
+    monkeypatch.delenv("FLUX_OAUTH_CLIENT_ID", raising=False)
 
 
 def test_read_pages_become_passages():
@@ -81,3 +83,46 @@ def test_extract_keeps_good_pages_when_one_fails(monkeypatch):
     docs = asyncio.run(FluxWebSearchProvider().extract([good, "https://bad.example"]))
     assert docs[0] == to_document(good, load("fetch.json"))
     assert docs[1]["error"] == "Flux 502 fetch_failed: The page could not be read."
+
+
+def test_without_a_key_requests_go_through_the_hermes_sign_in(monkeypatch):
+    calls = []
+
+    def fake_request(provider_id, method, url, json=None, timeout=None):
+        calls.append((provider_id, method, url))
+        name = "search.json" if url.endswith("/search") else "fetch.json"
+        return types.SimpleNamespace(status=200, body=(HERE / name).read_bytes())
+
+    monkeypatch.delenv("FLUX_API_KEY")
+    monkeypatch.setenv("FLUX_OAUTH_CLIENT_ID", "hermes-flux")
+    monkeypatch.setattr(provider, "credentialed_provider_request", fake_request)
+    flux = FluxWebSearchProvider()
+    assert flux.is_available()
+    assert flux.search("fusion")["success"] is True
+    url = load("fetch.json")["url"]
+    assert asyncio.run(flux.extract([url])) == [to_document(url, load("fetch.json"))]
+    assert calls == [
+        ("flux", "POST", f"{provider.API}/search"),
+        ("flux", "POST", f"{provider.API}/fetch"),
+    ]
+
+
+def test_not_signed_in_is_returned_not_raised(monkeypatch):
+    def fake_request(*args, **kwargs):
+        raise RuntimeError("Run `hermes auth add web-flux:flux`.")
+
+    monkeypatch.delenv("FLUX_API_KEY")
+    monkeypatch.setenv("FLUX_OAUTH_CLIENT_ID", "hermes-flux")
+    monkeypatch.setattr(provider, "credentialed_provider_request", fake_request)
+    out = FluxWebSearchProvider().search("fusion")
+    assert out["success"] is False and "hermes auth add" in out["error"]
+    docs = asyncio.run(FluxWebSearchProvider().extract(["https://a.example"]))
+    assert "hermes auth add" in docs[0]["error"]
+
+
+def test_without_plugin_sign_ins_only_the_key_works(monkeypatch):
+    monkeypatch.delenv("FLUX_API_KEY")
+    monkeypatch.setenv("FLUX_OAUTH_CLIENT_ID", "hermes-flux")
+    monkeypatch.setattr(provider, "credentialed_provider_request", None)
+    assert not FluxWebSearchProvider().is_available()
+    assert FluxWebSearchProvider().search("fusion") == {"success": False, "error": provider.NOT_CONFIGURED}
